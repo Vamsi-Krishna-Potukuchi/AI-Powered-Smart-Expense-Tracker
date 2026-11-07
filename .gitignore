@@ -1,0 +1,11 @@
+# Dependencies
+node_modules/
+venv/
+__pycache__/
+
+# Secrets & Environment Variables (NEVER push to GitHub)
+.env
+*.env
+
+# Local AI Vector Database
+chroma_data/
