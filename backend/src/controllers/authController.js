@@ -90,5 +90,16 @@ const loginUser = async (req, res) => {
     res.status(500).json({ message: 'Server error during login' });
   }
 };
+// @desc    Get currently logged-in user's profile
+// @route   GET /api/auth/me (Protected)
+const getMe = async (req, res) => {
+  res.status(200).json({
+    user: {
+      id: req.user._id,
+      name: req.user.name,
+      email: req.user.email
+    }
+  });
+};
 
-module.exports = { registerUser, loginUser };
+module.exports = { registerUser, loginUser, getMe };
