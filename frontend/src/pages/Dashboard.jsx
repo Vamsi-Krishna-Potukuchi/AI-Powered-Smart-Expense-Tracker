@@ -4,6 +4,8 @@ import Navbar from '../components/Navbar';
 import SummaryCards from '../components/SummaryCards';
 import TransactionForm from '../components/TransactionForm';
 import TransactionList from '../components/TransactionList';
+import SpendingCharts from '../components/SpendingCharts';
+
 
 const INITIAL_FILTERS = {
   type: '',
@@ -97,6 +99,7 @@ function Dashboard() {
         ) : (
           <>
             <SummaryCards summary={summary} />
+            <SpendingCharts summary={summary} />
             <TransactionForm
               onSaved={refreshAll}
               editingTransaction={editingTransaction}
