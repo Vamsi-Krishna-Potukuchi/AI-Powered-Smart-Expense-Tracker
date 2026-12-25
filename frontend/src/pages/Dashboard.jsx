@@ -23,6 +23,7 @@ function Dashboard() {
   });
   const [transactions, setTransactions] = useState([]);
   const [filters, setFilters] = useState(INITIAL_FILTERS);
+  const [editingTransaction, setEditingTransaction] = useState(null);
   const [loading, setLoading] = useState(true);
 
   const fetchSummary = useCallback(async () => {
@@ -36,7 +37,6 @@ function Dashboard() {
 
   const fetchTransactions = useCallback(async () => {
     try {
-      // Only send non-empty filter keys as query params
       const params = {};
       if (filters.type) params.type = filters.type;
       if (filters.category) params.category = filters.category;
@@ -67,6 +67,27 @@ function Dashboard() {
     setFilters(INITIAL_FILTERS);
   };
 
+  const handleEdit = (tx) => {
+    setEditingTransaction(tx);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Are you sure you want to delete this transaction?')) {
+      return;
+    }
+
+    try {
+      await api.delete(`/transactions/${id}`);
+      if (editingTransaction?._id === id) {
+        setEditingTransaction(null);
+      }
+      refreshAll();
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to delete transaction');
+    }
+  };
+
   return (
     <div>
       <Navbar />
@@ -76,12 +97,18 @@ function Dashboard() {
         ) : (
           <>
             <SummaryCards summary={summary} />
-            <TransactionForm onTransactionAdded={refreshAll} />
+            <TransactionForm
+              onSaved={refreshAll}
+              editingTransaction={editingTransaction}
+              onCancelEdit={() => setEditingTransaction(null)}
+            />
             <TransactionList
               transactions={transactions}
               filters={filters}
               onFilterChange={handleFilterChange}
               onResetFilters={handleResetFilters}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
             />
           </>
         )}

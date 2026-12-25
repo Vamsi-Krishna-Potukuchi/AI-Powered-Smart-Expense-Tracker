@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import api from '../api/axios';
 
 const EXPENSE_CATEGORIES = [
@@ -15,7 +15,7 @@ const EXPENSE_CATEGORIES = [
 
 const INCOME_CATEGORIES = ['Salary', 'Internship', 'Freelance', 'Investment', 'Gift', 'Other'];
 
-function TransactionForm({ onTransactionAdded }) {
+function TransactionForm({ onSaved, editingTransaction, onCancelEdit }) {
   const today = new Date().toISOString().split('T')[0];
 
   const [type, setType] = useState('expense');
@@ -26,9 +26,28 @@ function TransactionForm({ onTransactionAdded }) {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  const isEditing = Boolean(editingTransaction);
   const categories = type === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
 
-  // When switching between expense <-> income, reset category to the first valid option
+  // Whenever user clicks "Edit" on a row, pre-fill the form inputs
+  useEffect(() => {
+    if (editingTransaction) {
+      setType(editingTransaction.type);
+      setAmount(String(editingTransaction.amount));
+      setCategory(editingTransaction.category);
+      setDescription(editingTransaction.description || '');
+      setDate(new Date(editingTransaction.date).toISOString().split('T')[0]);
+      setError('');
+    } else {
+      setType('expense');
+      setAmount('');
+      setCategory('Food');
+      setDescription('');
+      setDate(today);
+      setError('');
+    }
+  }, [editingTransaction, today]);
+
   const handleTypeChange = (newType) => {
     setType(newType);
     setCategory(newType === 'expense' ? EXPENSE_CATEGORIES[0] : INCOME_CATEGORIES[0]);
@@ -39,32 +58,37 @@ function TransactionForm({ onTransactionAdded }) {
     setError('');
     setSubmitting(true);
 
+    const payload = {
+      type,
+      amount: Number(amount),
+      category,
+      description,
+      date
+    };
+
     try {
-      await api.post('/transactions', {
-        type,
-        amount: Number(amount),
-        category,
-        description,
-        date
-      });
-
-      // Clear form inputs after success
-      setAmount('');
-      setDescription('');
-      setDate(today);
-
-      // Tell Dashboard to refresh summary & list
-      onTransactionAdded();
+      if (isEditing) {
+        await api.put(`/transactions/${editingTransaction._id}`, payload);
+        onCancelEdit(); // Exit edit mode
+      } else {
+        await api.post('/transactions', payload);
+        setAmount('');
+        setDescription('');
+        setDate(today);
+      }
+      onSaved();
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to add transaction');
+      setError(err.response?.data?.message || 'Failed to save transaction');
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="card">
-      <h3 className="card-title">Add Transaction</h3>
+    <div className={`card ${isEditing ? 'editing-card' : ''}`}>
+      <h3 className="card-title">
+        {isEditing ? 'Edit Transaction' : 'Add Transaction'}
+      </h3>
       {error && <div className="error-box">{error}</div>}
 
       <form onSubmit={handleSubmit} className="tx-form">
@@ -123,14 +147,26 @@ function TransactionForm({ onTransactionAdded }) {
             />
           </div>
 
-          <button
-            type="submit"
-            className="btn-primary"
-            style={{ width: 'auto', padding: '10px 24px', height: '40px' }}
-            disabled={submitting}
-          >
-            {submitting ? 'Adding...' : '+ Add'}
-          </button>
+          <div style={{ display: 'flex', gap: '8px' }}>
+            {isEditing && (
+              <button
+                type="button"
+                onClick={onCancelEdit}
+                className="btn-secondary"
+                style={{ height: '40px', padding: '0 16px' }}
+              >
+                Cancel
+              </button>
+            )}
+            <button
+              type="submit"
+              className="btn-primary"
+              style={{ width: 'auto', padding: '10px 24px', height: '40px' }}
+              disabled={submitting}
+            >
+              {submitting ? 'Saving...' : isEditing ? 'Save Changes' : '+ Add'}
+            </button>
+          </div>
         </div>
       </form>
     </div>

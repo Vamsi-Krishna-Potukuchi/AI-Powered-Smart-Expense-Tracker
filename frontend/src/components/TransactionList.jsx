@@ -15,7 +15,7 @@ const ALL_CATEGORIES = [
   'Other'
 ];
 
-function TransactionList({ transactions, filters, onFilterChange, onResetFilters }) {
+function TransactionList({ transactions, filters, onFilterChange, onResetFilters, onEdit, onDelete }) {
   const formatDate = (isoDate) =>
     new Date(isoDate).toLocaleDateString('en-IN', {
       day: '2-digit',
@@ -88,6 +88,7 @@ function TransactionList({ transactions, filters, onFilterChange, onResetFilters
                 <th>Description</th>
                 <th>Type</th>
                 <th style={{ textAlign: 'right' }}>Amount</th>
+                <th style={{ textAlign: 'right' }}>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -107,6 +108,14 @@ function TransactionList({ transactions, filters, onFilterChange, onResetFilters
                   >
                     {tx.type === 'income' ? '+' : '-'}
                     {formatINR(tx.amount)}
+                  </td>
+                  <td style={{ textAlign: 'right' }}>
+                    <button type="button" onClick={() => onEdit(tx)} className="btn-action edit">
+                      Edit
+                    </button>
+                    <button type="button" onClick={() => onDelete(tx._id)} className="btn-action delete">
+                      Delete
+                    </button>
                   </td>
                 </tr>
               ))}
