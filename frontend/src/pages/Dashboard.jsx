@@ -1,17 +1,47 @@
+import { useState, useEffect, useCallback } from 'react';
+import api from '../api/axios';
 import Navbar from '../components/Navbar';
-import { useAuth } from '../context/AuthContext';
+import SummaryCards from '../components/SummaryCards';
+import TransactionForm from '../components/TransactionForm';
 
 function Dashboard() {
-  const { user } = useAuth();
+  const [summary, setSummary] = useState({
+    totalIncome: 0,
+    totalExpense: 0,
+    balance: 0,
+    savingsRate: 0,
+    categoryBreakdown: [],
+    incomeBreakdown: []
+  });
+  const [loading, setLoading] = useState(true);
+
+  const fetchSummary = useCallback(async () => {
+    try {
+      const res = await api.get('/transactions/summary');
+      setSummary(res.data);
+    } catch (err) {
+      console.error('Error fetching summary:', err);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchSummary();
+  }, [fetchSummary]);
 
   return (
     <div>
       <Navbar />
       <main className="dashboard-container">
-        <h2>Welcome, {user?.name}</h2>
-        <p style={{ color: '#6b7280', marginTop: '8px' }}>
-          Your summary cards, transactions, charts, and AI assistant are up next!
-        </p>
+        {loading ? (
+          <p style={{ color: '#6b7280' }}>Loading your finances...</p>
+        ) : (
+          <>
+            <SummaryCards summary={summary} />
+            <TransactionForm onTransactionAdded={fetchSummary} />
+          </>
+        )}
       </main>
     </div>
   );
