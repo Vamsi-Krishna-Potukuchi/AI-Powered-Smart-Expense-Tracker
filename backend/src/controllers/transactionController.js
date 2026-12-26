@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const Transaction = require('../models/Transaction');
+const { syncTransactionToAI, deleteTransactionFromAI } = require('./aiController');
 
 // @desc    Add a new income or expense
 // @route   POST /api/transactions
@@ -27,6 +28,7 @@ const addTransaction = async (req, res) => {
       description: description || '',
       date: date ? new Date(date) : Date.now()
     });
+    syncTransactionToAI(transaction);
 
     res.status(201).json({
       message: 'Transaction added successfully',
@@ -114,6 +116,7 @@ const updateTransaction = async (req, res) => {
     if (!updatedTransaction) {
       return res.status(404).json({ message: 'Transaction not found' });
     }
+    syncTransactionToAI(updatedTransaction);
 
     res.status(200).json({
       message: 'Transaction updated successfully',
@@ -143,6 +146,7 @@ const deleteTransaction = async (req, res) => {
     if (!deleted) {
       return res.status(404).json({ message: 'Transaction not found' });
     }
+    deleteTransactionFromAI(id);
 
     res.status(200).json({
       message: 'Transaction deleted successfully',
