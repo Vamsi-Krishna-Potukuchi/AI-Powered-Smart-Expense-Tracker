@@ -5,6 +5,7 @@ import SummaryCards from '../components/SummaryCards';
 import TransactionForm from '../components/TransactionForm';
 import TransactionList from '../components/TransactionList';
 import SpendingCharts from '../components/SpendingCharts';
+import AiChatWidget from '../components/AiChatWidget';
 
 
 const INITIAL_FILTERS = {
@@ -100,6 +101,7 @@ function Dashboard() {
           <>
             <SummaryCards summary={summary} />
             <SpendingCharts summary={summary} />
+            <AiChatWidget />
             <TransactionForm
               onSaved={refreshAll}
               editingTransaction={editingTransaction}
